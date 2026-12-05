@@ -5,11 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparko.uikit.components.MainScaffold
 import com.sparko.uikit.theme.AppTheme
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sparko.matule.data.FakeProductRepository
 
 enum class AppScreen { SPLASH, LOGIN, CREATE_PROFILE, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CART, PROJECT_CREATE}
 class MainActivity : ComponentActivity() {
@@ -18,103 +18,94 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppTheme {
-                var current by remember { mutableStateOf(AppScreen.SPLASH) }
-                var savedFirstName by remember { mutableStateOf("") }
-                var savedLastName by remember { mutableStateOf("") }
-                var savedEmail by remember { mutableStateOf("") }
+                val viewModel: MainViewModel = viewModel()
+                val current by viewModel.screen.collectAsStateWithLifecycle()
+                val profile by viewModel.profile.collectAsStateWithLifecycle()
+
+                val onTab: (Int) -> Unit = { index ->
+                    when (index) {
+                        0 -> viewModel.navigate(AppScreen.HOME)
+                        1 -> viewModel.navigate(AppScreen.CATALOG)
+                        2 -> viewModel.navigate(AppScreen.PROJECT_CREATE)
+                        3 -> viewModel.navigate(AppScreen.PROFILE)
+                    }
+                }
 
                 when (current) {
                     AppScreen.SPLASH -> SplashScreen(
-                        onFinished = { current = AppScreen.LOGIN }
+                        onFinished = { viewModel.navigate(AppScreen.LOGIN)}
                     )
 
                     AppScreen.LOGIN -> LoginScreen(
-                        onLoggedIn = { current = AppScreen.CREATE_PROFILE }
+                        onLoggedIn = { viewModel.navigate(AppScreen.CREATE_PROFILE)}
                     )
 
                     AppScreen.CREATE_PROFILE -> ProfileScreen(
                         onText = { first, last, mail ->
-                            savedFirstName = first
-                            savedLastName = last
-                            savedEmail = mail
-                            current = AppScreen.PROFILE
+                            viewModel.saveProfile(first, last, mail)
+                            viewModel.navigate(AppScreen.PROFILE)
                         }
                     )
+
                     AppScreen.PROFILE -> MainScaffold(
                         selectedIndex = 3,
-                        onTabSelected = { index ->
-                            when (index) {
-                                0 -> current = AppScreen.HOME
-                                1 -> current = AppScreen.CATALOG
-                                2 -> current = AppScreen.PROJECT_CREATE
-                                3 -> current = AppScreen.PROFILE
-                            }
-                        }
+                        onTabSelected = onTab
                     ) {
                         ProfileMainScreen(
-                            firstName = savedFirstName,
-                            lastName = savedLastName,
-                            email = savedEmail,
+                            firstName = profile.firstName,
+                            lastName = profile.lastName,
+                            email = profile.email,
                         )
                     }
-                    AppScreen.CATALOG -> MainScaffold(
-                        selectedIndex = 1,
-                        onTabSelected = { index ->
-                            when (index) {
-                                0 -> current = AppScreen.HOME
-                                1 -> current = AppScreen.CATALOG
-                                2 -> current = AppScreen.PROJECT_CREATE
-                                3 -> current = AppScreen.PROFILE
-                            }
+
+                    AppScreen.CATALOG -> {
+                        val catalogViewModel: CatalogViewModel = viewModel(
+                            factory = CatalogViewModelFactory(FakeProductRepository())
+                        )
+                        val products by catalogViewModel.products.collectAsStateWithLifecycle()
+                        val query by catalogViewModel.query.collectAsStateWithLifecycle()
+                        val category by catalogViewModel.category.collectAsStateWithLifecycle()
+
+                        MainScaffold(
+                            selectedIndex = 1,
+                            onTabSelected = onTab
+                        ) {
+                            CatalogScreen(
+                                products = products,
+                                query = query,
+                                selectedCategory = category,
+                                onQueryChange = catalogViewModel::onQueryChange,
+                                onCategorySelect = catalogViewModel::onCategorySelect,
+                                onProductClick = {viewModel.navigate(AppScreen.PRODUCT_DETAIL)},
+                                onCartClick = {viewModel.navigate(AppScreen.CART)}
+                            )
                         }
-                    ) {
-                        CatalogScreen(
-                            onProductClick = {current = AppScreen.PRODUCT_DETAIL},
-                            onCartClick = {current = AppScreen.CART},
-                        )
                     }
+
                     AppScreen.PRODUCT_DETAIL -> ProductDetailScreen(
                         title = "Рубашка Воскресенье для машинного вязания",
                         description = "Мой выбор для этих шапок — кардные составы, которые разглаживаются деликатным пушком.",
                         price = "690 ₽",
-                        onBack = { current = AppScreen.CATALOG },
+                        onBack = {viewModel.navigate(AppScreen.CATALOG)},
                     )
+
                     AppScreen.HOME -> MainScaffold(
                         selectedIndex = 0,
-                        onTabSelected = { index ->
-                            when (index) {
-                                0 -> current = AppScreen.HOME
-                                1 -> current = AppScreen.CATALOG
-                                2 -> current = AppScreen.PROJECT_CREATE
-                                3 -> current = AppScreen.PROFILE
-                            }
-                        }
+                        onTabSelected = onTab
                     ) {
                         HomeScreen()
                     }
+
                     AppScreen.CART  -> MainScaffold(
                         selectedIndex = 0,
-                        onTabSelected = { index ->
-                            when (index) {
-                                0 -> current = AppScreen.HOME
-                                1 -> current = AppScreen.CATALOG
-                                2 -> current = AppScreen.PROJECT_CREATE
-                                3 -> current = AppScreen.PROFILE
-                            }
-                        }
+                        onTabSelected = onTab
                     ) {
                         CartScreen()
                     }
+
                     AppScreen.PROJECT_CREATE  -> MainScaffold(
                         selectedIndex = 2,
-                        onTabSelected = { index ->
-                            when (index) {
-                                0 -> current = AppScreen.HOME
-                                1 -> current = AppScreen.CATALOG
-                                2 -> current = AppScreen.PROJECT_CREATE
-                                3 -> current = AppScreen.PROFILE
-                            }
-                        }
+                        onTabSelected = onTab
                     ) {
                         ProjectCreateScreen()
                     }

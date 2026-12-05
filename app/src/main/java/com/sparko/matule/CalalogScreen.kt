@@ -15,15 +15,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.sparko.matule.domain.Product
 import com.sparko.uikit.components.AppChip
 import com.sparko.uikit.components.AppTextField
 import com.sparko.uikit.components.ProductCard
@@ -31,43 +28,41 @@ import com.sparko.uikit.theme.AppTheme
 
 @Composable
 fun CatalogScreen(
+    products: List<Product>,
+    query: String,
+    selectedCategory: String,
+    onQueryChange: (String) -> Unit,
+    onCategorySelect: (String) -> Unit,
     onProductClick: () -> Unit,
     onCartClick: () -> Unit
 ) {
-    var search by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Все") }
     val categories = listOf("Все", "Женщинам", "Мужчинам")
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-            AppTextField(value = search, onValueChange = { search = it }, label = "Искать описания")
+            AppTextField(value = query, onValueChange = onQueryChange, label = "Искать описания")
             Spacer(modifier = Modifier.height(16.dp))
             Row {
                 categories.forEach { item ->
                     AppChip(
                         text = item,
-                        selected = category == item,
-                        onClick = { category = item },
+                        selected = selectedCategory == item,
+                        onClick = {onCategorySelect(item)},
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
-            ProductCard(
-                title = "Рубашка Воскресенье для машинного вязания",
-                category = "Мужская одежда",
-                price = "300 ₽",
-                onAddClick = {},
-                onClick = onProductClick,
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            ProductCard(
-                title = "Шорты вторник для машинного вязания",
-                category = "Мужская одежда",
-                price = "300 ₽",
-                onAddClick = {},
-                onClick = onProductClick,
-            )
+            products.forEach { product ->
+                ProductCard(
+                    title = product.title,
+                    category = product.category,
+                    price = "${product.price} ₽",
+                    onAddClick = {},
+                    onClick = onProductClick,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
         }
         Box(
             modifier = Modifier
@@ -82,7 +77,8 @@ fun CatalogScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,) {
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 BasicText(
                     text = "В корзину",
                     style = AppTheme.typography.title3Medium.copy(color = Color.White)
