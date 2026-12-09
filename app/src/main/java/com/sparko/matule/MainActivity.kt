@@ -9,10 +9,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparko.uikit.components.MainScaffold
 import com.sparko.uikit.theme.AppTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sparko.matule.data.FakeProductRepository
 
 enum class AppScreen { SPLASH, LOGIN, CREATE_PROFILE, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CART, PROJECT_CREATE}
 class MainActivity : ComponentActivity() {
+    private val container = AppContainer()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
 
                     AppScreen.CATALOG -> {
                         val catalogViewModel: CatalogViewModel = viewModel(
-                            factory = CatalogViewModelFactory(FakeProductRepository())
+                            factory = CatalogViewModelFactory(container.productRepository)
                         )
                         val products by catalogViewModel.products.collectAsStateWithLifecycle()
                         val query by catalogViewModel.query.collectAsStateWithLifecycle()

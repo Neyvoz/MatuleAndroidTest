@@ -1,4 +1,4 @@
-package com.sparko.matule.data
+package com.sparko.data
 
 import com.sparko.matule.domain.Product
 import com.sparko.matule.domain.ProductRepository

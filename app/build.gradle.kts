@@ -39,6 +39,7 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":uikit"))
+    implementation(project(":data"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.androidx.compose.bom))
