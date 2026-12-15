@@ -23,6 +23,8 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":network"))
+    implementation(libs.retrofit)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)

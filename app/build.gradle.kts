@@ -6,7 +6,9 @@ plugins {
 android {
     namespace = "com.sparko.matule"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -40,6 +42,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":uikit"))
     implementation(project(":data"))
+    implementation(project(":network"))
+    implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.androidx.compose.bom))

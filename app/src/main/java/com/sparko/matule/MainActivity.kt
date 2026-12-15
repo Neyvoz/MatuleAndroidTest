@@ -19,8 +19,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             AppTheme {
                 val viewModel: MainViewModel = viewModel()
+                val catalogViewModel: CatalogViewModel = viewModel(
+                    factory = CatalogViewModelFactory(container.productRepository)
+                )
                 val current by viewModel.screen.collectAsStateWithLifecycle()
                 val profile by viewModel.profile.collectAsStateWithLifecycle()
+                val state by catalogViewModel.products.collectAsStateWithLifecycle()
+                val query by catalogViewModel.query.collectAsStateWithLifecycle()
+                val category by catalogViewModel.category.collectAsStateWithLifecycle()
+                val selected by viewModel.selectedProduct.collectAsStateWithLifecycle()
+                val cart by viewModel.cart.collectAsStateWithLifecycle()
 
                 val onTab: (Int) -> Unit = { index ->
                     when (index) {
@@ -59,48 +67,52 @@ class MainActivity : ComponentActivity() {
                     }
 
                     AppScreen.CATALOG -> {
-                        val catalogViewModel: CatalogViewModel = viewModel(
-                            factory = CatalogViewModelFactory(container.productRepository)
-                        )
-                        val products by catalogViewModel.products.collectAsStateWithLifecycle()
-                        val query by catalogViewModel.query.collectAsStateWithLifecycle()
-                        val category by catalogViewModel.category.collectAsStateWithLifecycle()
-
                         MainScaffold(
                             selectedIndex = 1,
                             onTabSelected = onTab
                         ) {
                             CatalogScreen(
-                                products = products,
+                                state = state,
                                 query = query,
                                 selectedCategory = category,
                                 onQueryChange = catalogViewModel::onQueryChange,
                                 onCategorySelect = catalogViewModel::onCategorySelect,
-                                onProductClick = {viewModel.navigate(AppScreen.PRODUCT_DETAIL)},
+                                onProductClick = { product ->
+                                    viewModel.selectProduct(product)
+                                    viewModel.navigate(AppScreen.PRODUCT_DETAIL)
+                                },
                                 onCartClick = {viewModel.navigate(AppScreen.CART)}
                             )
                         }
                     }
 
-                    AppScreen.PRODUCT_DETAIL -> ProductDetailScreen(
-                        title = "Рубашка Воскресенье для машинного вязания",
-                        description = "Мой выбор для этих шапок — кардные составы, которые разглаживаются деликатным пушком.",
-                        price = "690 ₽",
-                        onBack = {viewModel.navigate(AppScreen.CATALOG)},
-                    )
+                    AppScreen.PRODUCT_DETAIL -> selected?.let { product ->
+                        ProductDetailScreen(
+                            title = product.title,
+                            description = product.category,
+                            price = "${product.price} ₽",
+                            onBack = { viewModel.navigate(AppScreen.CATALOG) },
+                        )
+                    }
 
                     AppScreen.HOME -> MainScaffold(
                         selectedIndex = 0,
                         onTabSelected = onTab
                     ) {
-                        HomeScreen()
+                        HomeScreen(
+                            state = state,
+                            onProductClick = { product ->
+                                viewModel.selectProduct(product)
+                                viewModel.navigate(AppScreen.PRODUCT_DETAIL)
+                            }
+                        )
                     }
 
                     AppScreen.CART  -> MainScaffold(
                         selectedIndex = 0,
                         onTabSelected = onTab
                     ) {
-                        CartScreen()
+                        CartScreen(items = cart)
                     }
 
                     AppScreen.PROJECT_CREATE  -> MainScaffold(

@@ -24,13 +24,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.sparko.matule.domain.Product
+import com.sparko.matule.domain.filterProducts
 import com.sparko.uikit.components.AppChip
 import com.sparko.uikit.components.AppTextField
 import com.sparko.uikit.components.ProductCard
 import com.sparko.uikit.theme.AppTheme
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    state: CatalogUiState,
+    onProductClick: (Product) -> Unit,
+) {
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Все") }
 
@@ -78,20 +83,19 @@ fun HomeScreen() {
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        ProductCard(
-            title = "Рубашка Воскресенье для машинного вязания",
-            category = "Мужская одежда",
-            price = "300 ₽",
-            onAddClick = {},
-            onClick = {},
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        ProductCard(
-            title = "Шорты вторник для машинного вязания",
-            category = "Мужская одежда",
-            price = "300 ₽",
-            onAddClick = {},
-            onClick = {},
-        )
+        when (state) {
+            is CatalogUiState.Loading -> BasicText(text = "Загрузка...")
+            is CatalogUiState.Error -> BasicText(text = "Ошибка: ${state.type}")
+            is CatalogUiState.Success -> filterProducts(state.products, search, category).forEach { product ->
+                ProductCard(
+                    title = product.title,
+                    category = product.category,
+                    price = "${product.price} ₽",
+                    onAddClick = {},
+                    onClick = { onProductClick(product) },
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
     }
 }

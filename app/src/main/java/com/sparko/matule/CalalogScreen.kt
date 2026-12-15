@@ -28,12 +28,12 @@ import com.sparko.uikit.theme.AppTheme
 
 @Composable
 fun CatalogScreen(
-    products: List<Product>,
+    state: CatalogUiState,
     query: String,
     selectedCategory: String,
     onQueryChange: (String) -> Unit,
     onCategorySelect: (String) -> Unit,
-    onProductClick: () -> Unit,
+    onProductClick: (Product) -> Unit,
     onCartClick: () -> Unit
 ) {
     val categories = listOf("Все", "Женщинам", "Мужчинам")
@@ -47,47 +47,51 @@ fun CatalogScreen(
                     AppChip(
                         text = item,
                         selected = selectedCategory == item,
-                        onClick = {onCategorySelect(item)},
+                        onClick = { onCategorySelect(item) },
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
-            products.forEach { product ->
-                ProductCard(
-                    title = product.title,
-                    category = product.category,
-                    price = "${product.price} ₽",
-                    onAddClick = {},
-                    onClick = onProductClick,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+            when (state) {
+                is CatalogUiState.Loading -> BasicText(text = "Загрузка...")
+                is CatalogUiState.Error -> BasicText(text = "Ошибка: ${state.type}")
+                is CatalogUiState.Success -> state.products.forEach { product ->
+                    ProductCard(
+                        title = product.title,
+                        category = product.category,
+                        price = "${product.price} ₽",
+                        onAddClick = {},
+                        onClick = {onProductClick(product)},
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
             }
         }
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 80.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(AppTheme.colors.primary)
-                .clickable(onClick = onCartClick)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 80.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(AppTheme.colors.primary)
+                    .clickable(onClick = onCartClick)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
-                BasicText(
-                    text = "В корзину",
-                    style = AppTheme.typography.title3Medium.copy(color = Color.White)
-                )
-                BasicText(
-                    text = "500 ₽",
-                    style = AppTheme.typography.title3Medium.copy(color = Color.White)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BasicText(
+                        text = "В корзину",
+                        style = AppTheme.typography.title3Medium.copy(color = Color.White)
+                    )
+                    BasicText(
+                        text = "500 ₽",
+                        style = AppTheme.typography.title3Medium.copy(color = Color.White)
+                    )
+                }
             }
         }
     }
-}

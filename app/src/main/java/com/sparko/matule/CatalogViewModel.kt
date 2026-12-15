@@ -3,7 +3,7 @@ package com.sparko.matule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.sparko.matule.domain.Product
+import com.sparko.matule.domain.DataResult
 import com.sparko.matule.domain.ProductRepository
 import com.sparko.matule.domain.filterProducts
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,34 +16,42 @@ import kotlinx.coroutines.launch
 
 class CatalogViewModel(
     private val repository: ProductRepository
-): ViewModel() {
-    private val _products = MutableStateFlow<List< Product>>(emptyList())
+) : ViewModel() {
+    private val _state = MutableStateFlow<CatalogUiState>(CatalogUiState.Loading)
     private val _query = MutableStateFlow("")
     private val _category = MutableStateFlow("Все")
 
     val query: StateFlow<String> = _query.asStateFlow()
     val category: StateFlow<String> = _category.asStateFlow()
-    val products: StateFlow<List<Product>> = combine(_products, _query, _category) {all, q, c ->
-        filterProducts(all, q, c)
+
+    val products: StateFlow<CatalogUiState> = combine(_state, _query, _category) { state, q, c ->
+        when (state) {
+            is CatalogUiState.Success -> CatalogUiState.Success(filterProducts(state.products, q, c))
+            else -> state
+        }
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = emptyList()
+        initialValue = CatalogUiState.Loading
     )
 
     init {
         viewModelScope.launch {
-            _products.value = repository.getProducts()
+            _state.value = when (val result = repository.getProducts()) {
+                is DataResult.Success -> CatalogUiState.Success(result.data)
+                is DataResult.Error -> CatalogUiState.Error(result.type)
+            }
         }
     }
+
     fun onQueryChange(value: String) { _query.value = value }
     fun onCategorySelect(value: String) { _category.value = value }
 }
 
 class CatalogViewModelFactory(
     private val repository: ProductRepository
-): ViewModelProvider.Factory {
-    override fun <T: ViewModel> create(modelClass: Class<T>): T {
+) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
         @Suppress("UNCHECKED_CAST")
         return CatalogViewModel(repository) as T
     }

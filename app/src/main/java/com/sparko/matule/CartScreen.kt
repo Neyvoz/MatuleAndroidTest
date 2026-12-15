@@ -1,6 +1,7 @@
 package com.sparko.matule
 
 import androidx.compose.foundation.layout.Arrangement
+import com.sparko.matule.domain.Product
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +18,7 @@ import com.sparko.uikit.components.AppButton
 import com.sparko.uikit.theme.AppTheme
 
 @Composable
-fun CartScreen() {
+fun CartScreen(items: List<Product>) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Spacer(modifier = Modifier.height(24.dp))
         BasicText(
@@ -25,9 +26,10 @@ fun CartScreen() {
             style = AppTheme.typography.title1ExtraBold.copy(color = AppTheme.colors.dark)
         )
         Spacer(modifier = Modifier.height(24.dp))
-        CartItemRow(title = "Рубашка Воскресенье для машинного вязания", price = "300 ₽")
-        Spacer(modifier = Modifier.height(24.dp))
-        CartItemRow(title = "Шорты вторник для машинного вязания", price = "300 ₽")
+        items.forEach { product ->
+            CartItemRow(title = product.title, price = "${product.price} ₽")
+            Spacer(modifier = Modifier.height(24.dp))
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 

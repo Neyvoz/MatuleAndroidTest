@@ -1,5 +1,5 @@
 package com.sparko.matule.domain
 
 interface ProductRepository {
-    suspend fun getProducts(): List<Product>
+    suspend fun getProducts(): DataResult<List<Product>>
 }
