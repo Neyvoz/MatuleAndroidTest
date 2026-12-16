@@ -35,6 +35,7 @@ import com.sparko.uikit.theme.AppTheme
 fun HomeScreen(
     state: CatalogUiState,
     onProductClick: (Product) -> Unit,
+    onAddClick: (Product) -> Unit,
 ) {
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Все") }
@@ -91,7 +92,7 @@ fun HomeScreen(
                     title = product.title,
                     category = product.category,
                     price = "${product.price} ₽",
-                    onAddClick = {},
+                    onAddClick = {onAddClick(product)},
                     onClick = { onProductClick(product) },
                 )
                 Spacer(modifier = Modifier.height(12.dp))

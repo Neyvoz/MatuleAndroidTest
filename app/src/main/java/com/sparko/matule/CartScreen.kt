@@ -43,7 +43,7 @@ fun CartScreen(items: List<Product>) {
                 style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark)
             )
             BasicText(
-                text = "600 ₽",
+                text = "${items.sumOf { it.price }}₽",
                 style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark)
             )
         }

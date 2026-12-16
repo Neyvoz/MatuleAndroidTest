@@ -34,7 +34,9 @@ fun CatalogScreen(
     onQueryChange: (String) -> Unit,
     onCategorySelect: (String) -> Unit,
     onProductClick: (Product) -> Unit,
-    onCartClick: () -> Unit
+    onCartClick: () -> Unit,
+    onAddClick: (Product) -> Unit,
+    items: List<Product>,
 ) {
     val categories = listOf("Все", "Женщинам", "Мужчинам")
 
@@ -61,7 +63,7 @@ fun CatalogScreen(
                         title = product.title,
                         category = product.category,
                         price = "${product.price} ₽",
-                        onAddClick = {},
+                        onAddClick = {onAddClick(product)},
                         onClick = {onProductClick(product)},
                     )
                     Spacer(modifier = Modifier.height(12.dp))
@@ -88,7 +90,7 @@ fun CatalogScreen(
                         style = AppTheme.typography.title3Medium.copy(color = Color.White)
                     )
                     BasicText(
-                        text = "500 ₽",
+                        text = "${items.sumOf { it.price }}₽",
                         style = AppTheme.typography.title3Medium.copy(color = Color.White)
                     )
                 }

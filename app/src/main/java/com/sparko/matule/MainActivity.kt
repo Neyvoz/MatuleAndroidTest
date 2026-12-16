@@ -72,11 +72,15 @@ class MainActivity : ComponentActivity() {
                             onTabSelected = onTab
                         ) {
                             CatalogScreen(
+                                items = cart,
                                 state = state,
                                 query = query,
                                 selectedCategory = category,
                                 onQueryChange = catalogViewModel::onQueryChange,
                                 onCategorySelect = catalogViewModel::onCategorySelect,
+                                onAddClick = {product ->
+                                    viewModel.addToCart(product)
+                                },
                                 onProductClick = { product ->
                                     viewModel.selectProduct(product)
                                     viewModel.navigate(AppScreen.PRODUCT_DETAIL)
@@ -101,6 +105,9 @@ class MainActivity : ComponentActivity() {
                     ) {
                         HomeScreen(
                             state = state,
+                            onAddClick = {product ->
+                                viewModel.addToCart(product)
+                            },
                             onProductClick = { product ->
                                 viewModel.selectProduct(product)
                                 viewModel.navigate(AppScreen.PRODUCT_DETAIL)
