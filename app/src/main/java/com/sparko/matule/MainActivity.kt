@@ -12,15 +12,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 enum class AppScreen { SPLASH, LOGIN, CREATE_PROFILE, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CART, PROJECT_CREATE}
 class MainActivity : ComponentActivity() {
-    private val container = AppContainer()
+    private lateinit var container: AppContainer
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        container = AppContainer(this)
         enableEdgeToEdge()
         setContent {
             AppTheme {
                 val viewModel: MainViewModel = viewModel()
                 val catalogViewModel: CatalogViewModel = viewModel(
-                    factory = CatalogViewModelFactory(container.productRepository)
+                    factory = CatalogViewModelFactory(container.productRepository, container.categoryStore)
                 )
                 val current by viewModel.screen.collectAsStateWithLifecycle()
                 val profile by viewModel.profile.collectAsStateWithLifecycle()
@@ -107,7 +108,11 @@ class MainActivity : ComponentActivity() {
                     ) {
                         HomeScreen(
                             state = state,
+                            query = query,
                             projects = projects,
+                            selectedCategory = category,
+                            onQueryChange = catalogViewModel::onQueryChange,
+                            onCategorySelect = catalogViewModel::onCategorySelect,
                             onAddClick = {product ->
                                 viewModel.addToCart(product)
                             },

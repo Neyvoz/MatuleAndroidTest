@@ -43,6 +43,7 @@ dependencies {
     implementation(project(":uikit"))
     implementation(project(":data"))
     implementation(project(":network"))
+    implementation(libs.androidx.datastore.preference)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -23,6 +23,8 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":network"))
+    implementation(libs.androidx.datastore.preference)
+    implementation(libs.androidx.datastore.core)
     implementation(libs.retrofit)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.appcompat)
