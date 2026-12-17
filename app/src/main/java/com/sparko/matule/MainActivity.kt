@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
                 val category by catalogViewModel.category.collectAsStateWithLifecycle()
                 val selected by viewModel.selectedProduct.collectAsStateWithLifecycle()
                 val cart by viewModel.cart.collectAsStateWithLifecycle()
+                val projects by viewModel.project.collectAsStateWithLifecycle()
 
                 val onTab: (Int) -> Unit = { index ->
                     when (index) {
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
                                 items = cart,
                                 state = state,
                                 query = query,
+                                projects = projects,
                                 selectedCategory = category,
                                 onQueryChange = catalogViewModel::onQueryChange,
                                 onCategorySelect = catalogViewModel::onCategorySelect,
@@ -105,6 +107,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                         HomeScreen(
                             state = state,
+                            projects = projects,
                             onAddClick = {product ->
                                 viewModel.addToCart(product)
                             },
@@ -126,7 +129,10 @@ class MainActivity : ComponentActivity() {
                         selectedIndex = 2,
                         onTabSelected = onTab
                     ) {
-                        ProjectCreateScreen()
+                        ProjectCreateScreen(onConfirm = {project ->
+                            viewModel.addProject(project)
+                            viewModel.navigate(AppScreen.HOME)
+                        })
                     }
                 }
             }

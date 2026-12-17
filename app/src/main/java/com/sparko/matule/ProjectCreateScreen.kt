@@ -19,13 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.sparko.matule.domain.Project
 import com.sparko.uikit.components.AppButton
 import com.sparko.uikit.components.AppSelect
 import com.sparko.uikit.components.AppTextField
 import com.sparko.uikit.theme.AppTheme
 
 @Composable
-fun ProjectCreateScreen() {
+fun ProjectCreateScreen(onConfirm: (Project) -> Unit) {
     var type by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
     var startDate by remember { mutableStateOf("") }
@@ -83,11 +84,33 @@ fun ProjectCreateScreen() {
         ) {
             BasicText(
                 text = "+",
-                style = AppTheme.typography.title1ExtraBold.copy(color = AppTheme.colors.dark.copy(alpha = 0.4f))
+                style = AppTheme.typography.title1ExtraBold.copy(
+                    color = AppTheme.colors.dark.copy(
+                        alpha = 0.4f
+                    )
+                )
             )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-        AppButton(text = "Подтвердить", onClick = {}, enabled = name.isNotEmpty())
+        AppButton(
+            text = "Подтвердить",
+            enabled = name.isNotEmpty() && type != null && assignee != null && category != null,
+            onClick = {
+                onConfirm(
+                    Project(
+                        id = System.currentTimeMillis(),
+                        name = name,
+                        type = type!!,
+                        startDate = startDate,
+                        endDate = endDate,
+                        assignee = assignee!!,
+                        source = source,
+                        category = category!!,
+                        email = source,
+                    )
+                )
+            },
+        )
     }
 }

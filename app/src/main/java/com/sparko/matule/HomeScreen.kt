@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sparko.matule.domain.Product
+import com.sparko.matule.domain.Project
 import com.sparko.matule.domain.filterProducts
 import com.sparko.uikit.components.AppChip
 import com.sparko.uikit.components.AppTextField
@@ -36,6 +37,7 @@ fun HomeScreen(
     state: CatalogUiState,
     onProductClick: (Product) -> Unit,
     onAddClick: (Product) -> Unit,
+    projects: List<Project>,
 ) {
     var search by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("Все") }
