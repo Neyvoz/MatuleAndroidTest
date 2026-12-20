@@ -15,3 +15,8 @@
 local.properties
 
 .kotlin/
+
+# IDE и логи JVM
+.idea/
+hs_err_pid*.log
+replay_pid*.log
