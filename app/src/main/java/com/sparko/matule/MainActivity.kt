@@ -126,7 +126,13 @@ class MainActivity : ComponentActivity() {
                         selectedIndex = 0,
                         onTabSelected = onTab
                     ) {
-                        CartScreen(items = cart)
+                        CartScreen(
+                            items = cart,
+                            onIncrease = { viewModel.changeQuantity(it, +1) },
+                            onDecrease = { viewModel.changeQuantity(it, -1) },
+                            onRemove = { viewModel.removeFromCart(it) },
+                            onCheckout = {},
+                        )
                     }
 
                     AppScreen.PROJECT_CREATE  -> MainScaffold(
