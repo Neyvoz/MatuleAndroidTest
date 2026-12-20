@@ -8,6 +8,7 @@ fun ProductDto.toDomain(): Product {
         id = id,
         title = title,
         category = category,
-        price = price
+        price = price,
+        description = description,
     )
 }
