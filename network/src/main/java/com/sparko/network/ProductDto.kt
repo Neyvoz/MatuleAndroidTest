@@ -8,4 +8,5 @@ data class ProductDto(
     val title: String,
     val category: String,
     val price: Int,
+    val description: String = "",
 )

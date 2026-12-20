@@ -19,6 +19,9 @@ android {
         buildConfig = true
     }
 
+    val supabaseUrl = localProps.getProperty("SUPABASE_URL", "")
+    require(supabaseUrl.isNotBlank()) { "Заполни SUPABASE_URL в local.properties" }
+
     defaultConfig {
         minSdk = 30
 

@@ -22,8 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.sparko.matule.domain.CartItem
 import com.sparko.matule.domain.Product
 import com.sparko.matule.domain.Project
+import com.sparko.matule.domain.totalPrice
 import com.sparko.uikit.components.AppChip
 import com.sparko.uikit.components.AppTextField
 import com.sparko.uikit.components.ProductCard
@@ -40,7 +42,7 @@ fun CatalogScreen(
     onProductClick: (Product) -> Unit,
     onCartClick: () -> Unit,
     onAddClick: (Product) -> Unit,
-    items: List<Product>,
+    items: List<CartItem>,
     projects: List<Project>
 ) {
     val categories = listOf("Все", "Женщинам", "Мужчинам", "Мои")
@@ -113,7 +115,7 @@ fun CatalogScreen(
                     style = AppTheme.typography.title3Medium.copy(color = Color.White)
                 )
                 BasicText(
-                    text = "${items.sumOf { it.price }}₽",
+                    text = "${items.totalPrice()} ₽",
                     style = AppTheme.typography.title3Medium.copy(color = Color.White)
                 )
             }

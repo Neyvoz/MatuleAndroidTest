@@ -28,10 +28,10 @@ fun ProductDetailScreen(
         )
         Spacer(modifier = Modifier.height(16.dp))
         BasicText(
-            text = product.category,
+            text = product.description,
             style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark.copy(alpha = 0.8f))
         )
         Spacer(modifier = Modifier.height(24.dp))
-        AppButton(text = "Добавить за ${product.price}", onClick = {onAddClick(product)})
+        AppButton(text = "Добавить за ${product.price} ₽", onClick = {onAddClick(product)})
     }
 }
