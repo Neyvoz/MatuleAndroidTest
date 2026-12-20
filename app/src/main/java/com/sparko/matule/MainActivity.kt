@@ -95,10 +95,9 @@ class MainActivity : ComponentActivity() {
 
                     AppScreen.PRODUCT_DETAIL -> selected?.let { product ->
                         ProductDetailScreen(
-                            title = product.title,
-                            description = product.category,
-                            price = "${product.price} ₽",
+                            product = product,
                             onBack = { viewModel.navigate(AppScreen.CATALOG) },
+                            onAddClick = {viewModel.addToCart(it)}
                         )
                     }
 
