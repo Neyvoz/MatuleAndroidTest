@@ -73,4 +73,8 @@ class MainViewModel: ViewModel() {
     fun addProject(project: Project) {
         _project.value = _project.value + project
     }
+
+    fun clearCart() {
+        _cart.value = emptyList()
+    }
 }

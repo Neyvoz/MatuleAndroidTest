@@ -23,6 +23,10 @@ class MainActivity : ComponentActivity() {
                 val catalogViewModel: CatalogViewModel = viewModel(
                     factory = CatalogViewModelFactory(container.productRepository, container.categoryStore)
                 )
+                val checkoutViewModel: CheckoutViewModel = viewModel(
+                    factory = CheckoutViewModelFactory(container.orderRepository)
+                )
+                val checkoutState by checkoutViewModel.state.collectAsStateWithLifecycle()
                 val current by viewModel.screen.collectAsStateWithLifecycle()
                 val profile by viewModel.profile.collectAsStateWithLifecycle()
                 val state by catalogViewModel.products.collectAsStateWithLifecycle()
@@ -131,7 +135,14 @@ class MainActivity : ComponentActivity() {
                             onIncrease = { viewModel.changeQuantity(it, +1) },
                             onDecrease = { viewModel.changeQuantity(it, -1) },
                             onRemove = { viewModel.removeFromCart(it) },
-                            onCheckout = {},
+                            onCheckout = { checkoutViewModel.checkout(cart)},
+                            checkoutState = checkoutState,
+                            onMessageDismiss = {checkoutViewModel.dismissMessage()},
+                            onOrderSuccess = {
+                                viewModel.clearCart()
+                                checkoutViewModel.dismissMessage()
+                                viewModel.navigate(AppScreen.HOME)
+                            }
                         )
                     }
 
