@@ -28,4 +28,14 @@ object ApiClient{
     val orderApi: OrderApi by lazy {
         retrofit.create(OrderApi::class.java)
     }
+
+    private val authRetrofit = Retrofit.Builder()
+        .baseUrl("${BuildConfig.SUPABASE_URL}/auth/v1/")
+        .client(okHttpClient)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+
+    val authApi: AuthApi by lazy {
+        authRetrofit.create(AuthApi::class.java)
+    }
 }
