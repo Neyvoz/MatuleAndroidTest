@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparko.uikit.components.MainScaffold
@@ -126,24 +127,29 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
-                    AppScreen.CART  -> MainScaffold(
-                        selectedIndex = 0,
-                        onTabSelected = onTab
-                    ) {
-                        CartScreen(
-                            items = cart,
-                            onIncrease = { viewModel.changeQuantity(it, +1) },
-                            onDecrease = { viewModel.changeQuantity(it, -1) },
-                            onRemove = { viewModel.removeFromCart(it) },
-                            onCheckout = { checkoutViewModel.checkout(cart)},
-                            checkoutState = checkoutState,
-                            onMessageDismiss = {checkoutViewModel.dismissMessage()},
-                            onOrderSuccess = {
-                                viewModel.clearCart()
-                                checkoutViewModel.dismissMessage()
-                                viewModel.navigate(AppScreen.HOME)
-                            }
-                        )
+                    AppScreen.CART  -> {
+                        DisposableEffect(Unit) {
+                            onDispose { checkoutViewModel.dismissMessage() }
+                        }
+                        MainScaffold(
+                            selectedIndex = 1,
+                            onTabSelected = onTab
+                        ) {
+                            CartScreen(
+                                items = cart,
+                                onIncrease = { viewModel.changeQuantity(it, +1) },
+                                onDecrease = { viewModel.changeQuantity(it, -1) },
+                                onRemove = { viewModel.removeFromCart(it) },
+                                onCheckout = { checkoutViewModel.checkout(cart) },
+                                checkoutState = checkoutState,
+                                onMessageDismiss = { checkoutViewModel.dismissMessage() },
+                                onOrderSuccess = {
+                                    viewModel.clearCart()
+                                    checkoutViewModel.dismissMessage()
+                                    viewModel.navigate(AppScreen.HOME)
+                                }
+                            )
+                        }
                     }
 
                     AppScreen.PROJECT_CREATE  -> MainScaffold(
