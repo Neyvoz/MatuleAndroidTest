@@ -7,6 +7,7 @@ import com.sparko.network.ApiClient
 import android.content.Context
 import com.sparko.data.NetworkAuthRepository
 import com.sparko.data.NetworkOrderRepository
+import com.sparko.data.SessionStore
 import com.sparko.matule.domain.AuthRepository
 import com.sparko.matule.domain.OrderRepository
 
@@ -16,4 +17,5 @@ class AppContainer(context: Context) {
     val orderRepository: OrderRepository = NetworkOrderRepository(ApiClient.orderApi)
 
     val authRepository: AuthRepository = NetworkAuthRepository(ApiClient.authApi)
+    val sessionStore: SessionStore = SessionStore(context.applicationContext)
 }
