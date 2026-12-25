@@ -26,7 +26,9 @@ enum class AppScreen { SPLASH, LOGIN, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CA
         enableEdgeToEdge()
         setContent {
             AppTheme {
-                val viewModel: MainViewModel = viewModel()
+                val viewModel: MainViewModel = viewModel(
+                    factory = MainViewModelFactory(container.cartStore)
+                )
                 val catalogViewModel: CatalogViewModel = viewModel(
                     factory = CatalogViewModelFactory(
                         container.productRepository,

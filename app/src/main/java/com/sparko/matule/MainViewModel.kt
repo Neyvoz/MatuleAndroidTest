@@ -1,16 +1,26 @@
 package com.sparko.matule
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sparko.data.CartStore
+import com.sparko.data.SessionStore
+import com.sparko.data.toDomain
+import com.sparko.data.toStored
+import com.sparko.matule.domain.AuthRepository
 import com.sparko.matule.domain.CartItem
 import com.sparko.matule.domain.Product
 import com.sparko.matule.domain.Project
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class MainViewModel: ViewModel() {
+class MainViewModel(private val cartStore: CartStore): ViewModel() {
     private val _screen = MutableStateFlow(AppScreen.SPLASH)
     val screen: StateFlow<AppScreen> = _screen.asStateFlow()
 
@@ -25,7 +35,6 @@ class MainViewModel: ViewModel() {
 
     private val _project = MutableStateFlow<List<Project>>(emptyList())
     val project: StateFlow<List<Project>> = _project.asStateFlow()
-
 
     fun navigate(to: AppScreen) {
         _screen.value = to
@@ -49,6 +58,7 @@ class MainViewModel: ViewModel() {
                 items + CartItem(product = product, quantity = 1)
             }
         }
+        persistCard()
     }
 
     fun changeQuantity(productId: Long, delta: Int) {
@@ -62,12 +72,14 @@ class MainViewModel: ViewModel() {
                 }
             }
         }
+        persistCard()
     }
 
     fun removeFromCart(productId: Long) {
         _cart.update { items ->
             items.filterNot { it.product.id == productId}
         }
+        persistCard()
     }
 
     fun addProject(project: Project) {
@@ -76,5 +88,25 @@ class MainViewModel: ViewModel() {
 
     fun clearCart() {
         _cart.value = emptyList()
+    }
+
+    init {
+        viewModelScope.launch {
+            val stored = cartStore.items.first()
+            _cart.value = stored.map { it.toDomain() }
+        }
+    }
+
+    private fun persistCard() {
+        viewModelScope.launch {
+            cartStore.save(_cart.value.map { it.toStored() })
+        }
+    }
+}
+
+class MainViewModelFactory(private val cartStore: CartStore) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        @Suppress("UNCHECKED_CAST")
+        return MainViewModel(cartStore) as T
     }
 }
