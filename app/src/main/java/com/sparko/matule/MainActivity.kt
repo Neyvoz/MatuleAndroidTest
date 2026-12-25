@@ -4,18 +4,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.style.Fill
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sparko.uikit.components.MainScaffold
 import com.sparko.uikit.theme.AppTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.sparko.matule.domain.DataResult
+import com.sparko.matule.domain.ErrorType
 import com.sparko.matule.domain.UserProfile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 enum class AppScreen { SPLASH, LOGIN, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CART, PROJECT_CREATE, AUTH_CHOICE, REGISTER }class MainActivity : ComponentActivity() {
@@ -37,7 +37,7 @@ enum class AppScreen { SPLASH, LOGIN, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CA
                     factory = CheckoutViewModelFactory(container.orderRepository)
                 )
                 val authViewModel: AuthViewModel = viewModel(
-                    factory = AuthViewModelFactory(container.authRepository)
+                    factory = AuthViewModelFactory(container.authRepository, container.sessionStore)
                 )
                 val registerViewModel: RegisterViewModel = viewModel(
                     factory = RegisterViewModelFactory(container.authRepository)
@@ -62,6 +62,25 @@ enum class AppScreen { SPLASH, LOGIN, PROFILE, CATALOG, PRODUCT_DETAIL, HOME, CA
                         2 -> viewModel.navigate(AppScreen.PROJECT_CREATE)
                         3 -> viewModel.navigate(AppScreen.PROFILE)
                     }
+                }
+
+                LaunchedEffect(Unit) {
+                    val stored = container.sessionStore.session.first()
+                    val valid = stored != null &&
+                            stored.expiresAtEpochSeconds > System.currentTimeMillis() / 1000
+                    if (valid) {
+                        when (val result = container.authRepository.getProfile(stored!!.accessToken)) {
+                            is DataResult.Success -> viewModel.saveProfile(
+                                result.data.firstName,
+                                result.data.middleName,
+                                result.data.email,
+                            )
+                            is DataResult.Error -> if (result.type == ErrorType.UNAUTHORIZED) {
+                                container.sessionStore.clear()
+                            }
+                        }
+                    }
+                    viewModel.navigate(if (valid) AppScreen.HOME else AppScreen.AUTH_CHOICE)
                 }
 
                 when (current) {
