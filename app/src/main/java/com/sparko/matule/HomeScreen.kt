@@ -89,6 +89,7 @@ fun HomeScreen(
                         type = project.type,
                         dates = "${project.startDate} — ${project.endDate}",
                         assignee = project.assignee,
+                        photoUri = project.photoUri,
                         email = project.email,
                         onClick = {},
                     )

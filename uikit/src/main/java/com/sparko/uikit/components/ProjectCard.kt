@@ -16,7 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.sparko.uikit.theme.AppTheme
 
 @Composable
@@ -26,31 +28,38 @@ fun ProjectCard(
     dates: String,
     assignee: String,
     email: String,
+    photoUri: String? = null,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(Color.White)
             .clickable(onClick = onClick)
             .padding(16.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            BasicText(
-                text = name,
-                style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark)
+        if (photoUri != null) {
+            AsyncImage(
+                model = photoUri,
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(160.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop,
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            BasicText(
-                text = dates,
-                style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark)
-            )
+            Spacer(modifier = Modifier.height(12.dp))
         }
+        BasicText(
+            text = name,
+            style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        BasicText(
+            text = dates,
+            style = AppTheme.typography.title3Medium.copy(color = AppTheme.colors.dark)
+        )
         Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
