@@ -7,6 +7,8 @@ data class Session(
 )
 
 interface AuthRepository {
-    suspend fun signUp(email: String, password: String): DataResult<Unit>
+    suspend fun signUp(profile: UserProfile, password: String): DataResult<Unit>
     suspend fun signIn(email: String, password: String): DataResult<Session>
+
+    suspend fun getProfile(accessToken: String): DataResult<UserProfile>
 }

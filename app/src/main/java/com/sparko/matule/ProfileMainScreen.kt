@@ -1,5 +1,6 @@
 package com.sparko.matule
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ fun ProfileMainScreen(
     firstName: String,
     lastName: String,
     email: String,
+    onSignOut: () -> Unit,
 ) {
     var notificationsOn by remember { mutableStateOf(true) }
 
@@ -77,7 +79,7 @@ fun ProfileMainScreen(
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.fillMaxWidth() .clickable(onClick = onSignOut), contentAlignment = Alignment.Center) {
                 BasicText(
                     text = "Выход",
                     style = AppTheme.typography.title3Medium.copy(color = Color.Red)
