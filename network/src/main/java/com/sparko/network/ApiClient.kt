@@ -16,12 +16,30 @@ object ApiClient{
         .build()
 
     private val retrofit = Retrofit.Builder()
-        .baseUrl(BuildConfig.SUPABASE_URL)
+        .baseUrl("${BuildConfig.SUPABASE_URL}/rest/v1/")
         .client(okHttpClient)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 
     val productApi: ProductApi by lazy {
         retrofit.create(ProductApi::class.java)
+    }
+
+    val orderApi: OrderApi by lazy {
+        retrofit.create(OrderApi::class.java)
+    }
+
+    val projectApi: ProjectApi by lazy {
+        retrofit.create(ProjectApi::class.java)
+    }
+
+    private val authRetrofit = Retrofit.Builder()
+        .baseUrl("${BuildConfig.SUPABASE_URL}/auth/v1/")
+        .client(okHttpClient)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+
+    val authApi: AuthApi by lazy {
+        authRetrofit.create(AuthApi::class.java)
     }
 }
