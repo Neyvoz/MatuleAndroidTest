@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sparko.matule.domain.CartItem
+import com.sparko.matule.domain.ErrorType
 import com.sparko.matule.domain.totalPrice
 import com.sparko.uikit.components.AppButton
 import com.sparko.uikit.components.QuantityStepper
@@ -145,5 +146,14 @@ private fun CartItemRow(
             modifier = Modifier.clickable(onClick = onRemove),
             style = AppTheme.typography.title3Medium.copy(color = Color.Red.copy(alpha = 0.5f))
         )
+    }
+}
+
+internal fun checkoutErrorMessage(type: ErrorType): String {
+    return when (type) {
+        ErrorType.NETWORK -> "Нет соединения с интернетом"
+        ErrorType.UNAUTHORIZED -> "Нет доступа к серверу"
+        ErrorType.SERVER -> "Ошибка сервера"
+        else -> "Не удалось оформить заказ"
     }
 }

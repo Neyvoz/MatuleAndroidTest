@@ -29,6 +29,10 @@ object ApiClient{
         retrofit.create(OrderApi::class.java)
     }
 
+    val projectApi: ProjectApi by lazy {
+        retrofit.create(ProjectApi::class.java)
+    }
+
     private val authRetrofit = Retrofit.Builder()
         .baseUrl("${BuildConfig.SUPABASE_URL}/auth/v1/")
         .client(okHttpClient)

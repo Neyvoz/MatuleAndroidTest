@@ -8,9 +8,11 @@ import android.content.Context
 import com.sparko.data.CartStore
 import com.sparko.data.NetworkAuthRepository
 import com.sparko.data.NetworkOrderRepository
+import com.sparko.data.NetworkProjectRepository
 import com.sparko.data.SessionStore
 import com.sparko.matule.domain.AuthRepository
 import com.sparko.matule.domain.OrderRepository
+import com.sparko.matule.domain.ProjectRepository
 
 class AppContainer(context: Context) {
     val productRepository: ProductRepository = NetworkProductRepository(ApiClient.productApi)
@@ -21,4 +23,6 @@ class AppContainer(context: Context) {
     val sessionStore: SessionStore = SessionStore(context.applicationContext)
 
     val cartStore: CartStore = CartStore(context.applicationContext)
+
+    val projectRepository: ProjectRepository = NetworkProjectRepository(ApiClient.projectApi)
 }

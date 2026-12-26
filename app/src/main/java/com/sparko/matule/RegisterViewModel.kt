@@ -40,6 +40,10 @@ class RegisterViewModel(private val repository: AuthRepository) : ViewModel() {
             _state.value = RegisterUiState.Idle
         }
     }
+
+    fun dismissError() {
+        if (_state.value is RegisterUiState.Error) _state.value = RegisterUiState.Idle
+    }
 }
 
 class RegisterViewModelFactory(private val repository: AuthRepository) :

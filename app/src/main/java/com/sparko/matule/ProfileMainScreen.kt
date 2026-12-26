@@ -31,6 +31,7 @@ fun ProfileMainScreen(
     lastName: String,
     email: String,
     onSignOut: () -> Unit,
+    onMyProjects: () -> Unit,
 ) {
     var notificationsOn by remember { mutableStateOf(true) }
 
@@ -48,7 +49,7 @@ fun ProfileMainScreen(
             )
             Spacer(modifier = Modifier.height(32.dp))
 
-            AppMenuRow(text = "Мои заказы", onClick = {})
+            AppMenuRow(text = "Мои заказы", onClick = onMyProjects)
 
             Row(
                 modifier = Modifier.fillMaxWidth().height(56.dp),

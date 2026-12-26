@@ -112,7 +112,7 @@ private fun ErrorText(text: String) {
     )
 }
 
-private fun registerErrorMessage(type: ErrorType): String = when (type) {
+internal fun registerErrorMessage(type: ErrorType): String = when (type) {
     ErrorType.EMAIL_ALREADY_EXISTS -> "Такая почта уже зарегистрирована"
     ErrorType.NETWORK -> "Нет соединения с интернетом"
     else -> "Не удалось создать аккаунт, попробуйте позже"
