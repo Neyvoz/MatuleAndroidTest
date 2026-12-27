@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -25,6 +26,7 @@ dependencies {
     implementation(project(":network"))
     implementation(libs.androidx.datastore.preference)
     implementation(libs.androidx.datastore.core)
+    implementation(libs.core.ktx)
     implementation(libs.retrofit)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.appcompat)
@@ -33,4 +35,5 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    implementation(libs.kotlinx.serialization.json)
 }

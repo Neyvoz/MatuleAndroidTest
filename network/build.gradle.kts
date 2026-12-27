@@ -38,10 +38,12 @@ android {
 
 dependencies {
     implementation(libs.androidx.junit.ktx)
+    implementation(libs.core.ktx)
     implementation(libs.retrofit)
     implementation(libs.retrofit.kotlinx.serialization.converter)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
     implementation(libs.kotlinx.serialization.json)
     androidTestImplementation(libs.androidx.junit)
+    testImplementation(libs.okhttp.mockwebserver)
 }

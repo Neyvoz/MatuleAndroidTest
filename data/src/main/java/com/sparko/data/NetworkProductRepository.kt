@@ -17,7 +17,7 @@ class NetworkProductRepository(private val api: ProductApi) : ProductRepository 
             DataResult.Success(list.map { it.toDomain() })
         } catch (e: CancellationException) {
             throw e
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             DataResult.Error(ErrorType.NETWORK)
         } catch (e: HttpException) {
             val type = if (e.code() == 401 || e.code() == 403) {
@@ -26,9 +26,9 @@ class NetworkProductRepository(private val api: ProductApi) : ProductRepository 
                 ErrorType.SERVER
             }
             DataResult.Error(type)
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             DataResult.Error(ErrorType.UNKNOWN)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             DataResult.Error(ErrorType.UNKNOWN)
         }
     }

@@ -1,6 +1,11 @@
 package com.sparko.matule
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.sparko.matule.domain.Project
 import com.sparko.uikit.components.AppButton
 import com.sparko.uikit.components.AppSelect
@@ -34,6 +40,10 @@ fun ProjectCreateScreen(onConfirm: (Project) -> Unit) {
     var assignee by remember { mutableStateOf<String?>(null) }
     var source by remember { mutableStateOf("") }
     var category by remember { mutableStateOf<String?>(null) }
+    var photoUri by remember { mutableStateOf<String?>(null) }
+    val photoPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri -> photoUri = uri?.toString() }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Spacer(modifier = Modifier.height(24.dp))
@@ -79,23 +89,28 @@ fun ProjectCreateScreen(onConfirm: (Project) -> Unit) {
                 .fillMaxWidth()
                 .height(160.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(AppTheme.colors.primaryLight.copy(alpha = 0.2f)),
+                .background(AppTheme.colors.primaryLight.copy(alpha = 0.2f))
+                .clickable{
+                    photoPicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
             contentAlignment = Alignment.Center,
         ) {
-            BasicText(
-                text = "+",
-                style = AppTheme.typography.title1ExtraBold.copy(
-                    color = AppTheme.colors.dark.copy(
-                        alpha = 0.4f
-                    )
+            if (photoUri != null) {
+                AsyncImage(model = photoUri, contentDescription = null, modifier = Modifier.fillMaxSize())
+            } else {
+                BasicText(
+                    text = "+",
+                    style = AppTheme.typography.title1ExtraBold.copy(color = AppTheme.colors.dark.copy(alpha = 0.4f))
                 )
-            )
+            }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
         AppButton(
             text = "Подтвердить",
-            enabled = name.isNotEmpty() && type != null && assignee != null && category != null,
+            enabled = name.isNotEmpty() && type != null && assignee != null && category != null && photoUri != null,
             onClick = {
                 onConfirm(
                     Project(
@@ -108,6 +123,7 @@ fun ProjectCreateScreen(onConfirm: (Project) -> Unit) {
                         source = source,
                         category = category!!,
                         email = source,
+                        photoUri = photoUri!!,
                     )
                 )
             },

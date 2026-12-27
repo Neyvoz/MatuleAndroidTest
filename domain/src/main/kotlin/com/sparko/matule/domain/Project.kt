@@ -10,4 +10,5 @@ data class Project(
     val source: String,
     val category: String,
     val email: String,
+    val photoUri: String,
 )
