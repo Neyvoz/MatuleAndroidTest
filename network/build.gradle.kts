@@ -45,4 +45,5 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     implementation(libs.kotlinx.serialization.json)
     androidTestImplementation(libs.androidx.junit)
+    testImplementation(libs.okhttp.mockwebserver)
 }
