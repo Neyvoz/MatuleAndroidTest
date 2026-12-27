@@ -1,6 +1,5 @@
 package com.sparko.data
 
-import android.provider.ContactsContract
 import com.sparko.matule.domain.AuthRepository
 import com.sparko.matule.domain.DataResult
 import com.sparko.matule.domain.ErrorType
@@ -9,7 +8,6 @@ import com.sparko.matule.domain.UserProfile
 import com.sparko.network.AuthApi
 import com.sparko.network.CredentialsDto
 import com.sparko.network.SignUpRequestDto
-import kotlinx.atomicfu.traceFormatDefault
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
@@ -37,12 +35,11 @@ class NetworkAuthRepository(private val api: AuthApi) : AuthRepository {
         DataResult.Success(Unit)
     } catch (e: CancellationException) {
         throw e
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         DataResult.Error(ErrorType.NETWORK)
     } catch (e: HttpException) {
         DataResult.Error(e.response()?.errorBody().toAuthErrorType(e.code()))
-    } catch (e: Exception) {
-        android.util.Log.e("Register", "signUp failed", e)
+    } catch (_: Exception) {
         DataResult.Error(ErrorType.UNKNOWN)
     }
 
@@ -51,11 +48,11 @@ class NetworkAuthRepository(private val api: AuthApi) : AuthRepository {
         DataResult.Success(Session(dto.accessToken, dto.refreshToken, dto.expiresIn))
     } catch (e: CancellationException) {
         throw e
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         DataResult.Error(ErrorType.NETWORK)
     } catch (e: HttpException) {
         DataResult.Error(e.response()?.errorBody().toAuthErrorType(e.code()))
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         DataResult.Error(ErrorType.UNKNOWN)
     }
 
@@ -75,12 +72,11 @@ class NetworkAuthRepository(private val api: AuthApi) : AuthRepository {
         )
     } catch (e: CancellationException) {
         throw e
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         DataResult.Error(ErrorType.NETWORK)
     } catch (e: HttpException) {
         DataResult.Error(e.response()?.errorBody().toAuthErrorType(e.code()))
-    } catch (e: Exception) {
-        android.util.Log.e("Profile", "getProfile failed", e)
+    } catch (_: Exception) {
         DataResult.Error(ErrorType.UNKNOWN)
     }
 }

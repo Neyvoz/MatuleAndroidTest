@@ -35,12 +35,6 @@ class RegisterViewModel(private val repository: AuthRepository) : ViewModel() {
         }
     }
 
-    fun dismissMessage() {
-        if (_state.value is RegisterUiState.Error) {
-            _state.value = RegisterUiState.Idle
-        }
-    }
-
     fun dismissError() {
         if (_state.value is RegisterUiState.Error) _state.value = RegisterUiState.Idle
     }
@@ -52,4 +46,10 @@ class RegisterViewModelFactory(private val repository: AuthRepository) :
         @Suppress("UNCHECKED_CAST")
         return RegisterViewModel(repository) as T
     }
+}
+
+internal fun registerErrorMessage(type: ErrorType): String = when (type) {
+    ErrorType.EMAIL_ALREADY_EXISTS -> "Такая почта уже зарегистрирована"
+    ErrorType.NETWORK -> "Нет соединения с интернетом"
+    else -> "Не удалось создать аккаунт, попробуйте позже"
 }

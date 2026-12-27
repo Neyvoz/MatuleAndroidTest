@@ -17,7 +17,7 @@ class NetworkOrderRepository(private val api: OrderApi) : OrderRepository {
             DataResult.Success(Unit)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: IOException) {
+        } catch (_: IOException) {
             DataResult.Error(ErrorType.NETWORK)
         } catch (e: HttpException) {
             val type = if (e.code() == 401 || e.code() == 403) {
@@ -26,9 +26,9 @@ class NetworkOrderRepository(private val api: OrderApi) : OrderRepository {
                 ErrorType.SERVER
             }
             DataResult.Error(type)
-        } catch (e: SerializationException) {
+        } catch (_: SerializationException) {
             DataResult.Error(ErrorType.UNKNOWN)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             DataResult.Error(ErrorType.UNKNOWN)
         }
     }
